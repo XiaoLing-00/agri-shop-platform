@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>登录</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="common/header :: header"></div>
+
+<main class="container">
+    <div class="page-title">登录</div>
+
+    <div th:if="${msg}" class="alert alert-success" th:text="${msg}"></div>
+
+    <div class="card" style="max-width: 520px;">
+        <div class="card-body">
+            <form class="form" method="post" action="/login">
+                <div class="form-row">
+                    <label style="font-weight:800;">用户名</label>
+                    <input class="input" type="text" name="username" placeholder="请输入用户名" required/>
+                </div>
+                <div class="form-row">
+                    <label style="font-weight:800;">密码</label>
+                    <input class="input" type="password" name="password" placeholder="请输入密码" required/>
+                </div>
+                <div class="row" style="align-items:center; justify-content: space-between;">
+                    <button class="btn btn-primary" type="submit">登录</button>
+                    <a th:href="@{/register}" class="help">没有账号？去注册</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+</body>
+</html>

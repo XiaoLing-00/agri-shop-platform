@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>进货/补货</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="common/header :: header"></div>
+
+<main class="container">
+<div class="page-title">进货/补货</div>
+
+<div th:if="${msg}" class="alert alert-success" th:text="${msg}"></div>
+<div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+<div th:if="${#lists.isEmpty(products)}" class="card">
+    <div class="card-body">暂无商品可补货。</div>
+</div>
+
+<div th:if="${!#lists.isEmpty(products)}">
+    <div class="card">
+        <div class="card-body">
+            <div class="toolbar">
+                <div class="row" style="align-items:flex-end;">
+                    <div class="form-row" style="min-width: 280px;">
+                        <label style="font-weight:800;">搜索商品</label>
+                        <input class="input" type="text" id="product-search" placeholder="输入商品名或ID，如 275 / 荔枝"/>
+                    </div>
+                    <div style="padding-top: 22px;">
+                        <button class="btn" type="button" id="btn-clear">清空</button>
+                    </div>
+                </div>
+                <span id="filter-count" class="help"></span>
+            </div>
+
+            <form th:action="@{/seller/restock}" method="post" class="row" style="align-items:flex-end; margin-top: 8px;">
+                <div class="form-row" style="min-width: 320px;">
+                    <label style="font-weight:800;">选择商品</label>
+                    <select class="select" id="product-select" name="productId" required>
+                        <option th:each="p : ${products}"
+                                th:value="${p.id}"
+                                th:attr="data-id=${p.id},data-name=${p.name}"
+                                th:text="${p.id} + ' - ' + ${p.name}"></option>
+                    </select>
+                </div>
+                <div class="form-row" style="min-width: 220px;">
+                    <label style="font-weight:800;">补货数量</label>
+                    <input class="input" id="quantity" type="number" name="quantity" min="1" required placeholder="输入数量"/>
+                </div>
+                <div style="padding-top: 22px;">
+                    <button class="btn btn-primary" type="submit">确认补货</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="spacer"></div>
+
+    <div class="card">
+        <div class="card-body">
+            <table id="product-table" class="table">
+                <thead>
+                <tr>
+                    <th>商品ID</th>
+                    <th>商品名</th>
+                    <th>当前库存</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="p : ${products}" th:attr="data-id=${p.id},data-name=${p.name}" style="cursor:pointer;">
+                    <td th:text="${p.id}">1</td>
+                    <td th:text="${p.name}">商品名</td>
+                    <td th:text="${p.stock}">0</td>
+                </tr>
+                </tbody>
+            </table>
+            <div class="help" style="margin-top: 8px;">提示：点击表格行可快速选中商品</div>
+        </div>
+    </div>
+</div>
+
+<script>
+  (function () {
+    const searchInput = document.getElementById('product-search');
+    const clearBtn = document.getElementById('btn-clear');
+    const countEl = document.getElementById('filter-count');
+    const selectEl = document.getElementById('product-select');
+    const quantityEl = document.getElementById('quantity');
+    const tableEl = document.getElementById('product-table');
+    if (!searchInput || !selectEl || !tableEl) return;
+
+    const normalize = (s) => (s || '').toString().trim().toLowerCase();
+
+    const allOptions = Array.from(selectEl.options).map((opt) => ({
+      value: opt.value,
+      text: opt.textContent || '',
+      id: (opt.dataset && opt.dataset.id) ? opt.dataset.id : opt.value,
+      name: (opt.dataset && opt.dataset.name) ? opt.dataset.name : ''
+    }));
+
+    const allRows = Array.from(tableEl.querySelectorAll('tbody tr'));
+
+    function matchItem(q, id, name, text) {
+      if (!q) return true;
+      return normalize(id).includes(q) || normalize(name).includes(q) || normalize(text).includes(q);
+    }
+
+    function rebuildSelect(matches, keepValue) {
+      selectEl.innerHTML = '';
+      if (matches.length === 0) {
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.disabled = true;
+        opt.selected = true;
+        opt.textContent = '无匹配商品';
+        selectEl.appendChild(opt);
+        return;
+      }
+
+      matches.forEach((item) => {
+        const opt = document.createElement('option');
+        opt.value = item.value;
+        opt.textContent = item.text;
+        opt.dataset.id = item.id;
+        opt.dataset.name = item.name;
+        selectEl.appendChild(opt);
+      });
+
+      if (keepValue && matches.some(m => m.value === keepValue)) {
+        selectEl.value = keepValue;
+      } else if (matches.length === 1) {
+        selectEl.value = matches[0].value;
+      }
+    }
+
+    function applyFilter() {
+      const q = normalize(searchInput.value);
+      const keepValue = selectEl.value;
+
+      const matchedOptions = allOptions.filter((o) => matchItem(q, o.id, o.name, o.text));
+      rebuildSelect(matchedOptions, keepValue);
+
+      let matchedRows = 0;
+      allRows.forEach((row) => {
+        const id = row.dataset ? row.dataset.id : '';
+        const name = row.dataset ? row.dataset.name : '';
+        const visible = matchItem(q, id, name, row.textContent || '');
+        row.style.display = visible ? '' : 'none';
+        if (visible) matchedRows++;
+      });
+
+      countEl.textContent = `共 ${allOptions.length} 条，匹配 ${matchedRows} 条`;
+    }
+
+    searchInput.addEventListener('input', applyFilter);
+    clearBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      applyFilter();
+      searchInput.focus();
+    });
+
+    searchInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        if (quantityEl) quantityEl.focus();
+      }
+    });
+
+    tableEl.addEventListener('click', (e) => {
+      const tr = e.target && e.target.closest ? e.target.closest('tr') : null;
+      if (!tr || !tr.dataset || !tr.dataset.id) return;
+      selectEl.value = tr.dataset.id;
+      if (quantityEl) quantityEl.focus();
+    });
+
+    applyFilter();
+  })();
+</script>
+</main>
+</body>
+</html>

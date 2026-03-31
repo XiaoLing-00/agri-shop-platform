@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>管理员大屏</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <!-- 使用 CDN 的 jQuery 和 ECharts，避免本地占位文件 $ 未定义 -->
+    <script src="https://cdn.staticfile.org/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdn.staticfile.org/echarts/5.5.0/echarts.min.js"></script>
+    <style>
+        .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(180px, 1fr)); gap: 10px; margin: 10px 0 14px; }
+        .kpi-card { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 12px 14px; }
+        .kpi-label { color: var(--muted); font-size: 12px; font-weight: 700; }
+        .kpi-value { font-size: 22px; font-weight: 900; margin-top: 6px; }
+        .dashboard-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .panel-title { margin: 0 0 8px; font-size: 14px; color: #111827; }
+        .chart { width: 100%; height: 360px; }
+        .chart.small { height: 260px; }
+        #status { margin-left: 10px; color: #888; font-size: 12px; }
+        @media (max-width: 980px) {
+            .kpi-grid { grid-template-columns: repeat(2, minmax(180px, 1fr)); }
+            .dashboard-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+<div th:replace="common/header :: header"></div>
+
+<main class="container">
+    <div class="toolbar">
+        <div class="page-title" style="margin: 0;">管理员大屏</div>
+        <div class="row" style="align-items:center;">
+            <label class="help" style="font-weight:800; color: var(--text);">
+                时间范围：
+                <select id="range" class="select" style="width: 140px; max-width: 140px; display:inline-block; margin-left: 6px;">
+                    <option value="">全部</option>
+                    <option value="7">近7天</option>
+                    <option value="30">近30天</option>
+                </select>
+            </label>
+            <button class="btn btn-primary" type="button" id="btn-refresh">刷新</button>
+            <span id="status"></span>
+        </div>
+    </div>
+
+    <div class="kpi-grid">
+        <div class="kpi-card">
+            <div class="kpi-label">订单总数</div>
+            <div class="kpi-value" id="kpi-total">-</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">已发货订单</div>
+            <div class="kpi-value" id="kpi-shipped">-</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">待处理订单</div>
+            <div class="kpi-value" id="kpi-pending">-</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">已发货销售额</div>
+            <div class="kpi-value" id="kpi-amount">-</div>
+        </div>
+    </div>
+
+    <div class="dashboard-grid">
+        <div class="card">
+            <div class="card-body">
+                <h3 class="panel-title">销量 Top10（已发货）</h3>
+                <div id="chartTopQty" class="chart"></div>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-body">
+                <h3 class="panel-title">销售额 Top10（已发货）</h3>
+                <div id="chartTopAmount" class="chart"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="spacer"></div>
+    <div class="card">
+        <div class="card-body">
+            <h3 class="panel-title">近 7 天发货订单趋势</h3>
+            <div id="chartTrend" class="chart small"></div>
+        </div>
+    </div>
+</main>
+<script type="text/javascript">
+    $(function () {
+        const chartTopQty = echarts.init(document.getElementById('chartTopQty'));
+        const chartTopAmount = echarts.init(document.getElementById('chartTopAmount'));
+        const chartTrend = echarts.init(document.getElementById('chartTrend'));
+
+        function fmtMoney(v) {
+            const n = Number(v || 0);
+            return n.toLocaleString('zh-CN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+        }
+
+        function setStatus(text) {
+            $('#status').text(text || '');
+        }
+
+        function setKpis(data) {
+            $('#kpi-total').text(data.totalOrders ?? 0);
+            $('#kpi-shipped').text(data.shippedOrders ?? 0);
+            $('#kpi-pending').text(data.pendingOrders ?? 0);
+            $('#kpi-amount').text(fmtMoney(data.shippedAmount));
+        }
+
+        function renderTopQty(data) {
+            const names = data.names || [];
+            const values = data.values || [];
+            chartTopQty.setOption({
+                tooltip: {trigger: 'axis', axisPointer: {type: 'shadow'}},
+                grid: {left: 40, right: 20, top: 20, bottom: 60},
+                xAxis: {type: 'category', data: names, axisLabel: {rotate: 30}},
+                yAxis: {type: 'value'},
+                dataZoom: names.length > 8 ? [{type: 'slider', height: 18, bottom: 10}] : [],
+                series: [{type: 'bar', data: values, itemStyle: {color: '#5470C6'}}]
+            }, true);
+        }
+
+        function renderTopAmount(data) {
+            const names = data.amountNames || [];
+            const values = data.amountValues || [];
+            chartTopAmount.setOption({
+                tooltip: {
+                    trigger: 'axis',
+                    axisPointer: {type: 'shadow'},
+                    valueFormatter: (v) => fmtMoney(v)
+                },
+                grid: {left: 50, right: 20, top: 20, bottom: 60},
+                xAxis: {type: 'category', data: names, axisLabel: {rotate: 30}},
+                yAxis: {type: 'value', axisLabel: {formatter: '{value}'}},
+                dataZoom: names.length > 8 ? [{type: 'slider', height: 18, bottom: 10}] : [],
+                series: [{type: 'bar', data: values, itemStyle: {color: '#91CC75'}}]
+            }, true);
+        }
+
+        function renderTrend(data) {
+            const dates = data.dailyDates || [];
+            const values = data.dailyValues || [];
+            chartTrend.setOption({
+                tooltip: {trigger: 'axis'},
+                grid: {left: 40, right: 20, top: 20, bottom: 30},
+                xAxis: {type: 'category', data: dates},
+                yAxis: {type: 'value'},
+                series: [{type: 'line', data: values, smooth: true, areaStyle: {opacity: 0.15}}]
+            }, true);
+        }
+
+        function loadStats() {
+            const days = $('#range').val();
+            const url = days ? (`/api/admin/stats?days=${encodeURIComponent(days)}`) : '/api/admin/stats';
+            setStatus('加载中...');
+            $.get(url)
+                .done(function (data) {
+                    setKpis(data || {});
+                    renderTopQty(data || {});
+                    renderTopAmount(data || {});
+                    renderTrend(data || {});
+                    setStatus(days ? `已加载（近${days}天）` : '已加载（全部）');
+                })
+                .fail(function () {
+                    setStatus('加载失败，请稍后重试');
+                });
+        }
+
+        $('#btn-refresh').on('click', loadStats);
+        $('#range').on('change', loadStats);
+        $(window).on('resize', function () {
+            chartTopQty.resize();
+            chartTopAmount.resize();
+            chartTrend.resize();
+        });
+
+        loadStats();
+    });
+</script>
+</body>
+</html>

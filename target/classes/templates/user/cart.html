@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>购物车</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="common/header :: header"></div>
+
+<main class="container">
+    <div class="page-title">购物车</div>
+
+    <div th:if="${#lists.isEmpty(cartItems)}" class="card">
+        <div class="card-body">
+            购物车为空，去 <a th:href="@{/}">首页</a> 逛逛吧～
+        </div>
+    </div>
+
+    <div th:if="${!#lists.isEmpty(cartItems)}" class="card">
+        <div class="card-body">
+            <table class="table">
+                <thead>
+                <tr><th>商品</th><th>数量</th><th>单价</th><th>小计</th><th>操作</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="item : ${cartItems}">
+                    <td th:text="${item.name}">商品名</td>
+                    <td>
+                        <form th:action="@{/cart/update}" method="post" style="display:inline;">
+                            <input type="hidden" name="productId" th:value="${item.productId}"/>
+                            <input type="hidden" name="op" value="dec"/>
+                            <button class="btn" type="submit">-</button>
+                        </form>
+                        <span style="display:inline-block; min-width: 36px; text-align:center; font-weight:800;" th:text="${item.quantity}">1</span>
+                        <form th:action="@{/cart/update}" method="post" style="display:inline;">
+                            <input type="hidden" name="productId" th:value="${item.productId}"/>
+                            <input type="hidden" name="op" value="inc"/>
+                            <button class="btn" type="submit">+</button>
+                        </form>
+                    </td>
+                    <td th:text="${item.price}">0.00</td>
+                    <td th:text="${item.price * item.quantity}">0.00</td>
+                    <td>
+                        <form th:action="@{/cart/remove}" method="post" style="display:inline;">
+                            <input type="hidden" name="productId" th:value="${item.productId}"/>
+                            <button class="btn btn-danger" type="submit">删除</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+
+            <div class="toolbar">
+                <div style="font-weight:800;">合计金额：￥<span th:text="${totalAmount}">0.00</span></div>
+                <div th:if="${message}" class="alert alert-success" th:text="${message}" style="margin:0;"></div>
+            </div>
+
+            <form th:action="@{/cart/checkout}" method="post" class="row" style="align-items:flex-end;">
+                <div class="form-row" style="min-width: 320px;">
+                    <label style="font-weight:800;">收货地址</label>
+                    <input class="input" type="text" name="address" required placeholder="请输入收货地址"/>
+                </div>
+                <div style="padding-top: 22px;">
+                    <button class="btn btn-primary" type="submit">去结算</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+</body>
+</html>
+

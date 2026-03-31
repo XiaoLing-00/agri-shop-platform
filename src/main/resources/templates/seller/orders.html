@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>订单管理</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="common/header :: header"></div>
+
+<main class="container">
+    <div class="page-title">订单管理</div>
+
+    <div th:if="${msg}" class="alert alert-success" th:text="${msg}"></div>
+    <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+    <div th:if="${#lists.isEmpty(orders)}" class="card">
+        <div class="card-body">暂无订单。</div>
+    </div>
+
+    <div th:if="${!#lists.isEmpty(orders)}" class="card">
+        <div class="card-body">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th>订单ID</th>
+                    <th>状态</th>
+                    <th>商品</th>
+                    <th>数量</th>
+                    <th>单价</th>
+                    <th>收货地址</th>
+                    <th>创建时间</th>
+                    <th>操作</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="o : ${orders}">
+                    <td th:text="${o.orderId}">1</td>
+                    <td>
+                        <span th:switch="${o.status}">
+                            <span th:case="0">待支付</span>
+                            <span th:case="1">已支付</span>
+                            <span th:case="2">已发货</span>
+                            <span th:case="*">未知</span>
+                        </span>
+                    </td>
+                    <td th:text="${o.productName}">商品名</td>
+                    <td th:text="${o.quantity}">1</td>
+                    <td th:text="${o.price}">0.00</td>
+                    <td th:text="${o.address}">地址</td>
+                    <td th:text="${o.createdAt}">时间</td>
+                    <td>
+                        <form th:if="${o.status != 2}" th:action="@{/seller/order/ship}" method="post" style="display:inline;">
+                            <input type="hidden" name="orderId" th:value="${o.orderId}"/>
+                            <button class="btn btn-primary" type="submit">发货</button>
+                        </form>
+                        <span th:if="${o.status == 2}" class="help" style="font-weight:800;">已发货</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+</body>
+</html>
+
+

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>商品管理</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="common/header :: header"></div>
+
+<main class="container">
+    <div class="page-title">商品管理</div>
+
+    <div th:if="${#lists.isEmpty(products)}" class="card">
+        <div class="card-body">暂无商品。</div>
+    </div>
+
+    <div th:if="${!#lists.isEmpty(products)}" class="card">
+        <div class="card-body">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>名称</th>
+                    <th>地区</th>
+                    <th>价格</th>
+                    <th>库存</th>
+                    <th>操作</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="p : ${products}">
+                    <td th:text="${p.id}">1</td>
+                    <td th:text="${p.name}">名称</td>
+                    <td th:text="${p.region}">地区</td>
+                    <td th:text="${p.price}">0.00</td>
+                    <td th:text="${p.stock}">0</td>
+                    <td>
+                        <a class="btn" th:href="@{'/admin/products/' + ${p.id} + '/edit'}">编辑</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+</body>
+</html>
+
+

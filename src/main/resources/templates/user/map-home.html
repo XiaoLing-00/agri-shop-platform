@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>全国地图</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+  <style>
+    #map { width: 100%; height: 560px; }
+  </style>
+</head>
+<body>
+<div th:replace="common/header :: header"></div>
+
+<main class="container">
+  <div class="page-title">全国地图（点击省份）</div>
+
+  <div class="card">
+    <div class="card-body">
+      <div class="toolbar">
+        <form id="search-form" onsubmit="return false;" class="row" style="align-items:center;">
+          <div class="form-row" style="min-width: 280px;">
+            <label style="font-weight:800;">搜索商品</label>
+            <input class="input" type="text" id="search-keyword" placeholder="输入商品名，如 苹果 / 大米"/>
+          </div>
+          <div style="padding-top: 22px;">
+            <button class="btn btn-primary" type="button" id="btn-search">搜索</button>
+          </div>
+        </form>
+        <div class="help">点击地图省份后，将自动展示该地区商品列表</div>
+      </div>
+
+      <div class="card" style="box-shadow:none; border-color: var(--border);">
+        <div class="card-body" style="padding: 0;">
+          <div id="map"></div>
+        </div>
+      </div>
+
+      <div class="spacer"></div>
+      <div class="card" style="box-shadow:none;">
+        <div id="products" class="card-body products-box fade-swap">
+          <div class="products-head">
+            <div id="products-title" style="font-weight:900;">点击省份后显示信息</div>
+            <div id="products-sub" class="help"></div>
+          </div>
+          <div id="products-list" style="margin-top: 10px;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- 为避免本地占位文件无效，这里直接使用 CDN 版本的 jQuery 和 ECharts -->
+<script src="https://cdn.staticfile.org/jquery/3.6.0/jquery.min.js"></script>
+<script src="https://cdn.staticfile.org/echarts/5.5.0/echarts.min.js"></script>
+<script th:src="@{/js/china-map.js}"></script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>发布商品</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="common/header :: header"></div>
+
+<main class="container">
+    <div class="page-title">发布商品</div>
+
+    <div th:if="${msg}" class="alert alert-success" th:text="${msg}"></div>
+
+    <div class="card" style="max-width: 720px;">
+        <div class="card-body">
+            <form class="form" th:action="@{/seller/product/add}" method="post">
+                <div class="form-row">
+                    <label style="font-weight:800;">商品名</label>
+                    <input class="input" type="text" name="name" placeholder="如 高州荔枝 / 盘锦大米" required/>
+                </div>
+                <div class="form-row">
+                    <label style="font-weight:800;">所属地区</label>
+                    <input class="input" type="text" name="region" placeholder="与地图 JSON 一致" required/>
+                    <div class="help">例：广东 / 辽宁 / 新疆 等</div>
+                </div>
+                <div class="row">
+                    <div class="form-row" style="min-width: 240px;">
+                        <label style="font-weight:800;">价格</label>
+                        <input class="input" type="number" step="0.01" name="price" required/>
+                    </div>
+                    <div class="form-row" style="min-width: 240px;">
+                        <label style="font-weight:800;">库存</label>
+                        <input class="input" type="number" name="stock" required/>
+                    </div>
+                </div>
+                <button class="btn btn-primary" type="submit">提交</button>
+            </form>
+        </div>
+    </div>
+</main>
+</body>
+</html>
+

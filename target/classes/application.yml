@@ -1,0 +1,17 @@
+spring:
+  application:
+    name: agri
+  datasource:
+    url: jdbc:mysql://localhost:3306/agri_shop?useSSL=false&useUnicode=true&characterEncoding=utf8
+    username: root
+    password: 123456
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  thymeleaf:
+    cache: false
+mybatis:
+  mapper-locations: classpath*:mapper/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+server:
+  port: 8081
+

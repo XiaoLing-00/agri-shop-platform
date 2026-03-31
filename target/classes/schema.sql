@@ -1,0 +1,56 @@
+-- 创建数据库和表的示例脚本
+CREATE DATABASE IF NOT EXISTS agri_shop DEFAULT CHARACTER SET utf8mb4;
+USE agri_shop;
+
+CREATE TABLE IF NOT EXISTS user_table (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  username VARCHAR(64) NOT NULL UNIQUE,
+  password VARCHAR(255) NOT NULL,
+  role VARCHAR(32) NOT NULL,
+  enabled TINYINT NOT NULL DEFAULT 1
+);
+
+CREATE TABLE IF NOT EXISTS product_table (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  seller_id BIGINT NOT NULL,
+  name VARCHAR(128) NOT NULL,
+  region VARCHAR(64) NOT NULL,
+  price DECIMAL(10,2) NOT NULL DEFAULT 0,
+  stock INT NOT NULL DEFAULT 0,
+  description TEXT,
+  image_url VARCHAR(255),
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS cart_table (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  user_id BIGINT NOT NULL,
+  product_id BIGINT NOT NULL,
+  quantity INT NOT NULL DEFAULT 1,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uk_user_product(user_id, product_id)
+);
+
+CREATE TABLE IF NOT EXISTS order_table (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  user_id BIGINT NOT NULL,
+  status INT NOT NULL DEFAULT 0,
+  address VARCHAR(255),
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS order_item_table (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  order_id BIGINT NOT NULL,
+  product_id BIGINT NOT NULL,
+  seller_id BIGINT NOT NULL,
+  price DECIMAL(10,2) NOT NULL,
+  quantity INT NOT NULL DEFAULT 1
+);
+
+INSERT INTO user_table(username,password,role,enabled) VALUES
+('user1','{noop}123456','ROLE_USER',1),
+('seller1','{noop}123456','ROLE_SELLER',1),
+('admin1','{noop}123456','ROLE_ADMIN',1);
+
+

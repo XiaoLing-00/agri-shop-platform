@@ -1,0 +1,41 @@
+<div th:fragment="header"
+     class="app-header"
+     xmlns:th="http://www.thymeleaf.org"
+     xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+    <div class="container">
+        <div class="nav">
+            <div class="nav-left">
+                <a class="brand" th:href="@{/}">助农平台</a>
+                <a th:href="@{/}">首页</a>
+
+                <span sec:authorize="hasRole('USER')">
+                    <a th:href="@{/cart}">购物车</a>
+                </span>
+
+                <span sec:authorize="hasRole('SELLER')">
+                    <a th:href="@{/seller/product/add}">发布商品</a>
+                    <a th:href="@{/seller/restock}">进货/补货</a>
+                    <a th:href="@{/seller/orders}">订单管理</a>
+                </span>
+
+                <span sec:authorize="hasRole('ADMIN')">
+                    <a class="danger" th:href="@{/admin/dashboard}">后台管理系统</a>
+                    <a th:href="@{/admin/products}">商品管理</a>
+                    <a th:href="@{/admin/users}">用户管理</a>
+                </span>
+            </div>
+
+            <div class="nav-right">
+                <span sec:authorize="isAnonymous()">
+                    <a th:href="@{/login}">登录</a>
+                    <a th:href="@{/register}">注册</a>
+                </span>
+
+                <span sec:authorize="isAuthenticated()">
+                    <span style="color: var(--muted); font-weight: 700;" sec:authentication="name"></span>
+                    <a th:href="@{/logout}">退出</a>
+                </span>
+            </div>
+        </div>
+    </div>
+</div>
